@@ -118,6 +118,33 @@ html.oscuro main { max-width:900px; padding:14px 12px 30px; }
 .dh-letras button:disabled { opacity:.25; cursor:default; }
 .dh-letras button.sel { background:#ea580c; border-color:#ea580c; color:#e5e7eb; }
 
+/* Importar backup (solo administrador) */
+.btn-imp { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-bottom:10px; padding:12px; border:none; border-radius:10px; background:#0f2a1a; box-shadow:inset 0 0 0 1px #16a34a55; color:#22c55e; font:700 15px system-ui,sans-serif; cursor:pointer; }
+.imp { margin-bottom:12px; padding:14px; background:#1a1d24; border:1px solid #2e3340; border-radius:12px; }
+.imp h3 { font-size:16px; margin-bottom:2px; }
+.imp-sub { font-size:12px; color:#9ca3af; margin-bottom:10px; }
+.imp-hojas { display:flex; gap:8px; margin-bottom:10px; }
+.imp-hojas label { flex:1; min-width:0; display:flex; align-items:center; gap:8px; margin:0; padding:10px; border:1.5px solid #2e3340; border-radius:10px; font-size:14px; font-weight:700; color:#f0f2f7; cursor:pointer; }
+.imp-hojas input { flex:none; width:18px; height:18px; padding:0; accent-color:#ea580c; }
+.imp-res { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-bottom:10px; }
+.imp-res div { padding:8px 4px; background:#22262f; border-radius:10px; text-align:center; }
+.imp-res b { display:block; font-size:18px; }
+.imp-res span { font-size:11px; color:#9ca3af; }
+.imp-res .naranja { color:#f97316; }
+.imp-res .azul { color:#60a5fa; }
+.imp-msg { min-height:18px; margin-bottom:8px; font-size:13px; color:#9ca3af; }
+.imp-msg.err { color:#ef4444; }
+.imp-msg.ok { margin:0; color:#22c55e; font-weight:700; }
+.imp-bot { display:flex; gap:8px; }
+.imp-bot button { flex:1; padding:11px; border-radius:10px; font:700 15px system-ui,sans-serif; cursor:pointer; }
+.imp-cancel { background:#22262f; border:1px solid #2e3340; color:#9ca3af; }
+.imp-ok { background:#ea580c; border:none; color:#fff; }
+.imp-ok:disabled { opacity:.55; cursor:default; }
+
+/* Ventana de acceso: modo administrador */
+.correo { margin-bottom:10px; }
+.link-admin { display:block; margin:14px auto 0; padding:4px; background:none; border:none; color:var(--azul); font-family:inherit; font-size:14px; cursor:pointer; }
+
 /* Ventana de inicio de sesión */
 .modal { position:fixed; inset:0; z-index:10; background:rgba(33,37,41,.5); display:flex; align-items:flex-start; justify-content:center; padding:12vh 16px 16px; }
 .modal-caja { width:100%; max-width:380px; background:#fff; border-radius:16px; padding:20px; box-shadow:0 20px 50px rgba(0,0,0,.25); animation:entra .2s ease; }
@@ -165,6 +192,15 @@ footer { background:var(--fondo); border-top:1px solid var(--borde); text-align:
 
   <!-- Lista completa (solo personal) -->
   <section id="vista-personal" hidden>
+    <!-- Solo para el administrador: importar el backup de la app -->
+    <div id="zona-admin" hidden>
+      <button type="button" class="btn-imp" id="btn-imp">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V7"/><path d="M7 12l5-5 5 5"/><path d="M4 19h16"/></svg>
+        Importar backup de la app
+      </button>
+      <input type="file" id="archivo" accept="application/json,.json" hidden>
+      <div class="imp" id="imp" hidden></div>
+    </div>
     <input id="filtro" class="p-buscar" type="search" placeholder="Buscar cliente" autocomplete="off" enterkeyhint="search">
     <div class="p-info" id="p-info">Cargando…</div>
     <div class="dh">
@@ -177,15 +213,16 @@ footer { background:var(--fondo); border-top:1px solid var(--borde); text-align:
 
 <div class="modal" id="modal" hidden>
   <form class="modal-caja" id="form-login" autocomplete="on" novalidate>
-    <h2>Acceso del personal</h2>
-    <p>Escriba la contraseña especial del personal.</p>
-    <input type="text" name="username" autocomplete="username" value="personal" hidden>
+    <h2 id="login-tit">Acceso del personal</h2>
+    <p id="login-sub">Escriba la contraseña especial del personal.</p>
+    <input id="correo" class="correo" type="email" placeholder="Correo del administrador" autocomplete="username" hidden>
     <input id="clave" type="password" placeholder="Contraseña" autocomplete="current-password">
     <div class="error" id="login-error" aria-live="polite"></div>
     <div class="acciones">
       <button type="button" class="sec" id="cancelar">Cancelar</button>
       <button type="submit" class="buscar" id="entrar">Entrar</button>
     </div>
+    <button type="button" class="link-admin" id="link-admin">Soy el administrador</button>
   </form>
 </div>
 
@@ -348,11 +385,25 @@ async function token() {
 }
 
 const modal = $('modal'), clv = $('clave'), errLogin = $('login-error'), btnEntrar = $('entrar'), btnSesion = $('btn-sesion');
+const correoIn = $('correo');
+let modoAdmin = false; // false: personal (solo contraseña) · true: administrador (correo + contraseña)
+function ponerModoLogin(admin) {
+  modoAdmin = admin;
+  correoIn.hidden = !admin;
+  $('login-tit').textContent = admin ? 'Acceso del administrador' : 'Acceso del personal';
+  $('login-sub').textContent = admin ? 'Entre con su correo y contraseña de Firebase.' : 'Escriba la contraseña especial del personal.';
+  $('link-admin').textContent = admin ? 'Soy del personal' : 'Soy el administrador';
+  errLogin.textContent = '';
+  setTimeout(() => (admin && !correoIn.value ? correoIn : clv).focus(), 50);
+}
+$('link-admin').addEventListener('click', () => ponerModoLogin(!modoAdmin));
 function abrirLogin(msg) {
   clv.value = ''; errLogin.textContent = msg || '';
   modal.hidden = false;
-  setTimeout(() => clv.focus(), 50);
+  ponerModoLogin(false);
+  errLogin.textContent = msg || '';
 }
+const esAdmin = () => { const s = sesion(); return !!(s && s.email && s.email.toLowerCase() !== CORREO_PERSONAL); };
 function cerrarLogin() { modal.hidden = true; }
 $('cancelar').addEventListener('click', cerrarLogin);
 modal.addEventListener('click', e => { if (e.target === modal) cerrarLogin(); });
@@ -361,21 +412,23 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hid
 $('form-login').addEventListener('submit', async e => {
   e.preventDefault();
   const pass = clv.value;
+  const email = modoAdmin ? correoIn.value.trim().toLowerCase() : CORREO_PERSONAL;
+  if (modoAdmin && !email) { errLogin.textContent = 'Escriba su correo.'; correoIn.focus(); return; }
   if (!pass) { errLogin.textContent = 'Escriba la contraseña.'; clv.focus(); return; }
   if (!CONFIGURADO) { errLogin.textContent = 'Falta configurar Firebase en esta página.'; return; }
   btnEntrar.disabled = true; btnEntrar.textContent = 'Entrando…'; errLogin.textContent = '';
   try {
     const r = await pedir(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${KEY}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: CORREO_PERSONAL, password: pass, returnSecureToken: true }) });
+      body: JSON.stringify({ email, password: pass, returnSecureToken: true }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
       const m = String((j.error && j.error.message) || '');
       throw new Error(/TOO_MANY_ATTEMPTS/.test(m) ? 'Demasiados intentos. Espere unos minutos.'
-        : /INVALID|EMAIL_NOT_FOUND|USER_DISABLED/.test(m) ? 'Contraseña incorrecta.'
+        : /INVALID|EMAIL_NOT_FOUND|USER_DISABLED/.test(m) ? (modoAdmin ? 'Correo o contraseña incorrectos.' : 'Contraseña incorrecta.')
         : 'No se pudo entrar. Inténtelo otra vez.');
     }
-    sesionMem = { idToken: j.idToken, refreshToken: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 };
+    sesionMem = { email: String(j.email || email).toLowerCase(), idToken: j.idToken, refreshToken: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 };
     guardarSesion(sesionMem);
     cerrarLogin();
     modo();
@@ -386,7 +439,7 @@ $('form-login').addEventListener('submit', async e => {
   }
 });
 
-function salir() { sesionMem = null; borrarSesion(); datos = []; abiertos.clear(); letra = ''; letrasAbiertas = false; modo(); }
+function salir() { sesionMem = null; borrarSesion(); datos = []; abiertos.clear(); letra = ''; letrasAbiertas = false; impDatos = null; pintarImp(); modo(); }
 btnSesion.addEventListener('click', () => { if (sesion()) salir(); else abrirLogin(); });
 
 // Muestra la consulta (clientes) o la lista completa (personal)
@@ -398,7 +451,176 @@ function modo() {
   document.querySelector('meta[name="theme-color"]').content = dentro ? '#1a1d24' : '#f8f9fa';
   btnSesion.textContent = dentro ? 'Cerrar sesión' : 'Iniciar sesión';
   btnSesion.classList.toggle('salir', dentro);
+  $('zona-admin').hidden = !(dentro && esAdmin());
   if (dentro) cargarLista();
+}
+
+// ══ IMPORTAR EL BACKUP DE LA APP (solo administrador) ══
+// Lee el archivo de ⚙️ → "Exportar backup" de la app y sube a Firestore SOLO las deudas:
+// fiados pendientes (con abonos) y bidones prestados sin devolver. El resto del backup no sale del celular.
+const NOMBRES = { 'bidon-llave':'Agua 20lt / llave', 'bidon-sinllave':'Agua 20lt / normal', 'paca-personal':'Paca personal', 'paca-litro':'Paca de litro',
+                  'galon':'Galón 6L', 'bidon-llave-env':'Agua 20lt / llave / envase', 'bidon-sinllave-env':'Agua 20lt / normal / envase' };
+const r2 = n => Math.round((+n || 0) * 100 + Number.EPSILON) / 100;
+let impDatos = null, impHojas = ['A', 'B'];
+
+// En el backup cada dato viene como texto (así lo guarda la app)
+function leerDe(d, k) {
+  const v = d[k]; if (v == null) return null;
+  if (typeof v !== 'string') return v;
+  try { return JSON.parse(v); } catch (e) { return null; }
+}
+
+function armarLista(d, hojas) {
+  const mapa = {};
+  const cli = nombre => {
+    const id = clave(nombre); if (!id) return null;
+    return mapa[id] || (mapa[id] = { id, nombre: String(nombre).trim().replace(/\s+/g, ' '), total: 0, detalle: [], bidones: [], nBidones: 0 });
+  };
+  const re = /^acualife_dia_([AB])_(\d{4}-\d{2}-\d{2})$/;
+  Object.keys(d).forEach(k => {
+    const m = k.match(re); if (!m || !hojas.includes(m[1])) return;
+    const dia = leerDe(d, k);
+    ((dia && dia.fiados) || []).forEach(f => {
+      if (!f || f.pagado) return;
+      const cant = +f.cant || 0, precio = +f.precio || 0, sub = r2(cant * precio);
+      if (cant <= 0 || sub <= 0) return;
+      const c = cli(f.cliente); if (!c) return;
+      c.total = r2(c.total + sub);
+      c.detalle.push({ fecha: m[2], prod: f._esAguaPrestamo ? 'agua' : String(f.prod || ''),
+                       producto: f._esAguaPrestamo ? 'Agua del bidón prestado' : (NOMBRES[f.prod] || String(f.prod || '')),
+                       cant, precio: r2(precio), subtotal: sub, abonado: r2(f._abonado) });
+    });
+  });
+  hojas.forEach(h => {
+    (leerDe(d, 'acualife_prestamos_' + h) || []).forEach(p => {
+      if (!p || p.devuelto) return;
+      const cant = parseInt(p.cant) || 0; if (cant <= 0) return;
+      const c = cli(p.cliente); if (!c) return;
+      c.nBidones += cant;
+      c.bidones.push({ fecha: String(p.fecha || ''), tipo: p.tipo === 'llave' ? 'Bidón 20 lt con llave' : 'Bidón 20 lt normal', cant });
+    });
+  });
+  const out = Object.values(mapa);
+  out.forEach(c => { c.detalle.sort((a, b) => a.fecha.localeCompare(b.fecha)); c.bidones.sort((a, b) => a.fecha.localeCompare(b.fecha)); });
+  return out;
+}
+
+// Valores en el formato de la API REST de Firestore
+function fsVal(v) {
+  if (v == null) return { nullValue: null };
+  if (typeof v === 'boolean') return { booleanValue: v };
+  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(fsVal) } };
+  if (typeof v === 'object') return { mapValue: { fields: fsCampos(v) } };
+  return { stringValue: String(v) };
+}
+function fsCampos(o) { const f = {}; Object.keys(o).forEach(k => { f[k] = fsVal(o[k]); }); return f; }
+async function errFS(r) {
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  const st = String((j.error && j.error.status) || ''), m = String((j.error && j.error.message) || '');
+  if (r.status === 401 || st === 'UNAUTHENTICATED') return new Error('sesion');
+  if (r.status === 403 || st === 'PERMISSION_DENIED') return new Error('Firebase no dio permiso. Revise que su correo esté en las reglas de Firestore (esAdmin).');
+  if (r.status === 404 || /does not exist/i.test(m)) return new Error('Falta crear la base de datos Firestore.');
+  return new Error(m || 'Error ' + r.status);
+}
+
+const impBox = $('imp');
+$('btn-imp').addEventListener('click', () => $('archivo').click());
+$('archivo').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  const lector = new FileReader();
+  lector.onload = () => {
+    try {
+      const p = JSON.parse(lector.result);
+      const d = p && p.datos ? p.datos : p;
+      if (!d || typeof d !== 'object' || !Object.keys(d).some(k => /^acualife_(dia_[AB]_|prestamos_)/.test(k))) throw new Error();
+      impDatos = { d, fecha: (p && p.fecha_exportacion) || '' };
+      impHojas = ['A', 'B'];
+      pintarImp();
+    } catch (err) {
+      impDatos = null;
+      impBox.hidden = false;
+      impBox.innerHTML = `<div class="imp-msg err">Ese archivo no es un backup de Acualife. Use el de ⚙️ → Exportar backup.</div>`;
+    }
+  };
+  lector.onerror = () => { impBox.hidden = false; impBox.innerHTML = '<div class="imp-msg err">No se pudo leer el archivo.</div>'; };
+  lector.readAsText(f);
+});
+
+function pintarImp() {
+  if (!impDatos) { impBox.hidden = true; impBox.innerHTML = ''; return; }
+  const nom = leerDe(impDatos.d, 'acualife_hojas_nombres') || {};
+  const l = armarLista(impDatos.d, impHojas);
+  const total = r2(l.reduce((a, c) => a + c.total, 0)), nb = l.reduce((a, c) => a + c.nBidones, 0);
+  impBox.hidden = false;
+  impBox.innerHTML = `
+    <h3>Subir deudas a la web</h3>
+    <div class="imp-sub">${impDatos.fecha ? 'Backup del ' + fechaHora(impDatos.fecha) : 'Backup de la app'}</div>
+    <div class="imp-hojas">${['A', 'B'].map(h => `<label><input type="checkbox" data-h="${h}" ${impHojas.includes(h) ? 'checked' : ''}>${esc(nom[h] || 'Hoja ' + h)}</label>`).join('')}</div>
+    <div class="imp-res">
+      <div><b>${l.length}</b><span>clientes</span></div>
+      <div><b class="naranja">${dinero(total)}</b><span>por cobrar</span></div>
+      <div><b class="azul">${nb}</b><span>bidones</span></div>
+    </div>
+    <div class="imp-msg" id="imp-msg">La lista de la web se reemplazará por esta.</div>
+    <div class="imp-bot">
+      <button type="button" class="imp-cancel" data-acc="cancelar">Cancelar</button>
+      <button type="button" class="imp-ok" id="imp-ok" data-acc="subir" ${impHojas.length ? '' : 'disabled'}>Subir a la web</button>
+    </div>`;
+}
+impBox.addEventListener('change', e => {
+  const h = e.target.dataset && e.target.dataset.h; if (!h) return;
+  impHojas = e.target.checked ? [...new Set(impHojas.concat(h))].sort() : impHojas.filter(x => x !== h);
+  pintarImp();
+});
+impBox.addEventListener('click', e => {
+  const b = e.target.closest('[data-acc]'); if (!b) return;
+  if (b.dataset.acc === 'cancelar') { impDatos = null; pintarImp(); }
+  if (b.dataset.acc === 'subir') subirImp();
+});
+
+async function subirImp() {
+  if (!impDatos || !impHojas.length) return;
+  const ok = $('imp-ok'), msg = $('imp-msg');
+  const l = armarLista(impDatos.d, impHojas);
+  ok.disabled = true; ok.textContent = 'Subiendo…'; msg.className = 'imp-msg'; msg.textContent = '';
+  try {
+    const tok = await token();
+    const auth = { Authorization: 'Bearer ' + tok };
+    const ruta = `projects/${FIREBASE.projectId}/databases/(default)/documents`;
+    // 1) Clientes que ya están en la web (para quitar a los que ya pagaron todo)
+    const enLaWeb = []; let pag = '';
+    do {
+      const r = await pedir(`${BASE}/deudas?pageSize=300&mask.fieldPaths=nombre${pag ? '&pageToken=' + encodeURIComponent(pag) : ''}`, { headers: auth });
+      if (!r.ok) throw await errFS(r);
+      const j = await r.json();
+      (j.documents || []).forEach(x => enLaWeb.push(x.name.split('/').pop()));
+      pag = j.nextPageToken || '';
+    } while (pag);
+    // 2) Se reemplaza la lista completa
+    const ahora = new Date().toISOString(), nuevos = new Set(l.map(c => c.id));
+    const writes = l.map(c => ({ update: { name: `${ruta}/deudas/${c.id}`,
+      fields: fsCampos({ nombre: c.nombre, total: c.total, detalle: c.detalle, bidones: c.bidones, nBidones: c.nBidones, actualizado: ahora }) } }));
+    enLaWeb.filter(id => !nuevos.has(id)).forEach(id => writes.push({ delete: `${ruta}/deudas/${id}` }));
+    writes.push({ update: { name: `${ruta}/info/ultima`, fields: fsCampos({ actualizado: ahora, clientes: l.length }) } });
+    for (let i = 0; i < writes.length; i += 400) {
+      const r = await pedir(`${BASE}:commit`, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, auth),
+                                                 body: JSON.stringify({ writes: writes.slice(i, i + 400) }) });
+      if (!r.ok) throw await errFS(r);
+    }
+    impDatos = null;
+    impBox.hidden = false;
+    impBox.innerHTML = `<div class="imp-msg ok">✓ Lista subida a la web: ${l.length} cliente${l.length !== 1 ? 's' : ''}.</div>`;
+    setTimeout(() => { if (!impDatos) pintarImp(); }, 5000);
+    cargarLista();
+  } catch (err) {
+    if (err.message === 'sesion') { salir(); abrirLogin('La sesión venció. Vuelva a entrar.'); return; }
+    msg.className = 'imp-msg err';
+    msg.textContent = err.message === 'conexion' ? 'Sin conexión a internet.' : err.message;
+    ok.disabled = false; ok.textContent = 'Subir a la web';
+  }
 }
 
 // ── Lista de deudores ──
@@ -523,7 +745,7 @@ function pintarLista() {
   }
 
   if (!deudas.length && !bids.length) {
-    h += `<div class="dh-vacio">${datos.length ? 'Ningún cliente coincide con la búsqueda.' : 'Sin deudas pendientes.'}</div>`;
+    h += `<div class="dh-vacio">${(q || letra) ? 'Ningún cliente coincide con la búsqueda.' : 'Sin deudas pendientes.'}</div>`;
   }
   $('dh-n').textContent = deudas.length + bids.length || '';
   lista.innerHTML = h;
