@@ -9,16 +9,22 @@
 <style>
 :root { --azul:#0d6efd; --azul-d:#0b5ed7; --texto:#212529; --gris:#6c757d; --borde:#dee2e6; --fondo:#f8f9fa; --rojo:#dc3545; --verde:#198754; }
 * { box-sizing:border-box; margin:0; padding:0; }
+[hidden] { display:none !important; }
 html, body { background:#fff; color:var(--texto); font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; -webkit-text-size-adjust:100%; }
 body { min-height:100vh; display:flex; flex-direction:column; }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
 
 /* Encabezado */
 header { background:var(--fondo); border-bottom:1px solid var(--borde); }
 .marca { max-width:560px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:10px; }
 .marca svg { width:40px; height:40px; flex-shrink:0; }
-.logo-txt { font-size:26px; font-weight:900; letter-spacing:1px; color:#0c4a6e; line-height:1; }
+.logo-txt { font-size:26px; font-weight:900; letter-spacing:1px; color:#0c4a6e; line-height:1; white-space:nowrap; }
 .logo-txt span { color:#0ea5e9; }
 .logo-sub { font-size:12px; color:var(--gris); margin-top:3px; }
+.btn-sesion { margin-left:auto; flex-shrink:0; padding:10px 14px; background:var(--azul); color:#fff; border:none; border-radius:10px; font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; white-space:nowrap; }
+.btn-sesion:hover { background:var(--azul-d); }
+.btn-sesion.salir { background:#fff; color:var(--azul); box-shadow:inset 0 0 0 1.5px var(--azul); }
+@media (max-width:380px) { .logo-txt { font-size:22px; } .marca svg { width:34px; height:34px; } .btn-sesion { padding:9px 10px; font-size:14px; } }
 
 /* Formulario */
 main { flex:1; width:100%; max-width:560px; margin:0 auto; padding:26px 20px 40px; }
@@ -60,6 +66,68 @@ input:focus { border-color:#86b7fe; box-shadow:0 0 0 4px rgba(13,110,253,.18); }
 .vacio .act { margin-top:10px; }
 .vacio.err b { color:var(--rojo); }
 
+/* ── Vista del personal: oscura, igual que "Deudas de días anteriores" de la app ── */
+html.oscuro, html.oscuro body { background:#111318; color:#f0f2f7; }
+html.oscuro header, html.oscuro footer { background:#1a1d24; border-color:#2e3340; }
+html.oscuro .logo-txt { color:#f0f2f7; }
+html.oscuro .logo-sub, html.oscuro footer { color:#9ca3af; }
+html.oscuro main { max-width:900px; padding:14px 12px 30px; }
+.btn-sesion.salir { background:#22262f; color:#9ca3af; box-shadow:inset 0 0 0 1px #2e3340; }
+.p-buscar { font-size:16px; padding:10px 12px; background:#22262f; border:1.5px solid #2e3340; border-radius:10px; color:#f0f2f7; }
+.p-buscar:focus { border-color:#f97316; box-shadow:none; }
+.p-buscar::placeholder { color:#6b7280; }
+.p-info { font-size:12px; color:#9ca3af; margin:8px 2px 10px; }
+.dh { background:#1a1d24; border:1px solid rgba(245,158,11,.35); border-radius:12px; overflow:hidden; }
+.dh-tit { padding:11px 12px; font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#6b7280; }
+.dh-tit b { margin-left:6px; font-size:13px; letter-spacing:.5px; color:#9ca3af; }
+.dh-row { display:grid; grid-template-columns:34% 16% 11% 14% 25%; min-height:44px; border-top:1px solid #2e3340; }
+.c { display:flex; align-items:center; justify-content:center; padding:4px 3px; min-width:0; overflow:hidden; font-size:12.5px; text-align:center; }
+.c + .c { border-left:1px solid #2e3340; }
+.c1 { justify-content:flex-start; gap:5px; padding-left:10px; text-align:left; }
+.c4 { flex-direction:column; line-height:1.15; }
+.dh-head { background:#22262f; min-height:42px; }
+.dh-head .c { font-size:9.5px; font-weight:700; color:#6b7280; text-transform:uppercase; letter-spacing:1px; }
+.th-cli { cursor:pointer; user-select:none; }
+.th-cli.activo { color:#f97316; }
+.nom-w { display:flex; flex-direction:column; min-width:0; }
+.nom { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; color:#f0f2f7; }
+.fec { font-size:9.5px; font-weight:600; color:#6b7280; }
+.chev { flex-shrink:0; font-size:11px; color:#ef4444; transition:transform .2s, color .2s; }
+.g-head { cursor:pointer; user-select:none; }
+.g-head.abierto { background:#2a1010; border-top:2px solid rgba(239,68,68,.45); }
+.g-head.abierto .chev { transform:rotate(90deg); color:#6b7280; }
+.g-head.abierto .nom { color:#ef4444; }
+.g-head.abierto .dots { visibility:hidden; }
+.sub { background:#1f0f0f; border-top-color:rgba(239,68,68,.2); }
+.cant { font-weight:700; }
+.monto { font-weight:800; color:#f97316; }
+.monto.azul { font-weight:700; color:#3b82f6; }
+.ab { margin-top:1px; font-size:9px; font-weight:700; color:#9ca3af; }
+.ab span { display:block; color:#22c55e; }
+.badge { display:inline-flex; align-items:center; gap:2px; padding:4px 5px; border-radius:6px; font-size:10px; font-weight:700; color:#c4c8cf; white-space:nowrap; }
+.badge svg { width:10px; height:10px; flex-shrink:0; }
+.badge.fiado { background:#0f2a1a; box-shadow:inset 0 0 0 1px #16a34a55; color:#22c55e; } /* Cobrar ✓, como en la app */
+.badge.prest { background:#0e1e30; box-shadow:inset 0 0 0 1px #60a5fa66; color:#60a5fa; } /* Recuperar ✓, como en la app */
+.dots { display:inline-flex; align-items:center; flex-wrap:wrap; justify-content:center; gap:3px; }
+.dot { display:inline-block; width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.agua { padding:2px 6px; border-radius:20px; background:rgba(34,197,94,.1); color:#22c55e; font-size:9.5px; font-weight:700; white-space:nowrap; }
+.dh-label { padding:10px 12px 8px; border-top:1px solid #2e3340; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#6b7280; }
+.dh-vacio { padding:16px 12px; border-top:1px solid #2e3340; text-align:center; font-size:12px; color:#6b7280; }
+.dh-letras { display:grid; grid-template-columns:repeat(9, minmax(0,1fr)); gap:4px; padding:8px 10px; border-top:1px solid #2e3340; }
+.dh-letras button { padding:5px 0; border:1px solid #4b5563; border-radius:5px; background:transparent; color:#9ca3af; font:700 11px system-ui,sans-serif; cursor:pointer; }
+.dh-letras button:disabled { opacity:.25; cursor:default; }
+.dh-letras button.sel { background:#ea580c; border-color:#ea580c; color:#e5e7eb; }
+
+/* Ventana de inicio de sesión */
+.modal { position:fixed; inset:0; z-index:10; background:rgba(33,37,41,.5); display:flex; align-items:flex-start; justify-content:center; padding:12vh 16px 16px; }
+.modal-caja { width:100%; max-width:380px; background:#fff; border-radius:16px; padding:20px; box-shadow:0 20px 50px rgba(0,0,0,.25); animation:entra .2s ease; }
+.modal-caja h2 { font-size:20px; font-weight:800; margin-bottom:4px; }
+.modal-caja p { font-size:14.5px; color:var(--gris); margin-bottom:14px; }
+.error { min-height:20px; font-size:14px; color:var(--rojo); margin-top:8px; }
+.acciones { display:flex; gap:10px; margin-top:6px; }
+.acciones button { flex:1; margin:0; min-width:0; padding:12px; font-size:17px; }
+.sec { background:#fff; color:var(--texto); border:1px solid #ced4da; border-radius:10px; font-family:inherit; cursor:pointer; }
+
 footer { background:var(--fondo); border-top:1px solid var(--borde); text-align:center; color:var(--gris); font-size:14px; padding:16px; }
 </style>
 </head>
@@ -76,37 +144,73 @@ footer { background:var(--fondo); border-top:1px solid var(--borde); text-align:
       <div class="logo-txt">ACUA <span>LIFE</span></div>
       <div class="logo-sub">Agua purificada · Zapotillo</div>
     </div>
+    <button type="button" class="btn-sesion" id="btn-sesion">Iniciar sesión</button>
   </div>
 </header>
 
 <main>
   <div class="aviso" id="aviso-demo" hidden><b>Vista de ejemplo.</b> Falta poner los datos de Firebase en este archivo, así que cualquier nombre muestra datos inventados.</div>
-  <h1>Consulte su deuda</h1>
-  <p class="intro">Escriba su nombre tal como lo tenemos registrado.</p>
-  <form id="form" autocomplete="off" novalidate>
-    <label for="nombre">Nombre:</label>
-    <input id="nombre" type="text" maxlength="80" autocapitalize="words" enterkeyhint="search">
-    <button type="submit" class="buscar" id="btn">Buscar</button>
-  </form>
-  <section id="res" aria-live="polite"></section>
+
+  <!-- Consulta para clientes -->
+  <section id="vista-publica">
+    <h1>Consulte su deuda</h1>
+    <p class="intro">Escriba su nombre tal como lo tenemos registrado.</p>
+    <form id="form" autocomplete="off" novalidate>
+      <label for="nombre">Nombre:</label>
+      <input id="nombre" type="text" maxlength="80" autocapitalize="words" enterkeyhint="search">
+      <button type="submit" class="buscar" id="btn">Buscar</button>
+    </form>
+    <section id="res" aria-live="polite"></section>
+  </section>
+
+  <!-- Lista completa (solo personal) -->
+  <section id="vista-personal" hidden>
+    <input id="filtro" class="p-buscar" type="search" placeholder="Buscar cliente" autocomplete="off" enterkeyhint="search">
+    <div class="p-info" id="p-info">Cargando…</div>
+    <div class="dh">
+      <div class="dh-tit">Deudas pendientes <b id="dh-n"></b></div>
+      <div class="dh-letras" id="dh-letras" hidden></div>
+      <div id="lista" aria-live="polite"></div>
+    </div>
+  </section>
 </main>
+
+<div class="modal" id="modal" hidden>
+  <form class="modal-caja" id="form-login" autocomplete="on" novalidate>
+    <h2>Acceso del personal</h2>
+    <p>Escriba la contraseña especial del personal.</p>
+    <input type="text" name="username" autocomplete="username" value="personal" hidden>
+    <input id="clave" type="password" placeholder="Contraseña" autocomplete="current-password">
+    <div class="error" id="login-error" aria-live="polite"></div>
+    <div class="acciones">
+      <button type="button" class="sec" id="cancelar">Cancelar</button>
+      <button type="submit" class="buscar" id="entrar">Entrar</button>
+    </div>
+  </form>
+</div>
 
 <footer>Acua Life · Zapotillo, Loja, Ecuador</footer>
 
 <script>
-// ⚙️ CONFIGURACIÓN — pegue aquí los datos de su proyecto de Firebase
+// ⚙️ CONFIGURACIÓN — datos del proyecto de Firebase
 // (Firebase → ⚙️ Configuración del proyecto → Tus apps → firebaseConfig: solo hacen falta apiKey y projectId)
 const FIREBASE = {
   apiKey:    'AIzaSyBAE9hx6NJlp-isq7Idnxl70-TTxt-MaeM',
   projectId: 'acualife-10c0f'
 };
+// Cuenta del personal en Firebase Authentication. La contraseña especial es la de este usuario.
+const CORREO_PERSONAL = 'personal@acualife.app';
 
+{
 const CONFIGURADO = !/PEGA_AQUI/.test(FIREBASE.apiKey + FIREBASE.projectId);
+const KEY = encodeURIComponent(FIREBASE.apiKey);
 const BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents`;
+const SES_KEY = 'acualife_personal';
 
 // Misma clave que usa la app: sin tildes, minúsculas, letras/números y guiones ("María José" → "maria-jose")
 const clave = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120);
+const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dinero = n => '$' + (+n || 0).toFixed(2);
 const fecha = iso => { if (!iso) return ''; const [a, m, d] = String(iso).slice(0, 10).split('-'); return `${d}/${m}/${a}`; };
@@ -130,8 +234,13 @@ function valor(v) {
 }
 function campos(f) { const o = {}; Object.keys(f).forEach(k => { o[k] = valor(f[k]); }); return o; }
 
+async function pedir(url, opts) {
+  let r;
+  try { r = await fetch(url, opts); } catch (e) { throw new Error('conexion'); }
+  return r;
+}
 async function leer(ruta) {
-  const r = await fetch(`${BASE}/${ruta}?key=${encodeURIComponent(FIREBASE.apiKey)}`);
+  const r = await pedir(`${BASE}/${ruta}?key=${KEY}`);
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(r.status === 403 ? 'permiso' : 'conexion');
   const j = await r.json();
@@ -153,18 +262,11 @@ const $ = id => document.getElementById(id);
 const res = $('res'), btn = $('btn'), inp = $('nombre');
 if (!CONFIGURADO) $('aviso-demo').hidden = false;
 
-function mostrar(html) {
-  res.innerHTML = html;
-  const el = res.firstElementChild;
-  if (el && el.getBoundingClientRect().top > window.innerHeight * 0.6) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function pintar(c) {
-  const total = +c.total || 0, det = c.detalle || [], bid = c.bidones || [];
+// ── Tarjeta de un cliente ──
+function detalleHTML(c) {
+  const det = c.detalle || [], bid = c.bidones || [];
   const nb = bid.reduce((a, b) => a + (+b.cant || 0), 0);
-  let h = `<div class="card">
-    <div class="card-cab"><div class="cli">${esc(c.nombre)}</div>${c.actualizado ? `<div class="act">Actualizado el ${fechaHora(c.actualizado)}</div>` : ''}</div>
-    <div class="total${total > 0 ? '' : ' al-dia'}"><div class="lbl">${total > 0 ? 'Total pendiente' : 'No debe dinero'}</div><div class="monto">${dinero(total)}</div></div>`;
+  let h = '';
   if (det.length) {
     h += `<div class="seccion"><h2>Detalle</h2>` + det.map(d => {
       const cant = +d.cant || 0;
@@ -179,8 +281,22 @@ function pintar(c) {
       `<div class="fila"><div class="izq"><div class="prod">${esc(b.tipo)}</div><div class="meta">${b.fecha ? 'Prestado el ' + fecha(b.fecha) : 'Prestado'}</div></div><div class="der bid">${+b.cant || 0}</div></div>`
     ).join('') + `</div>`;
   }
-  h += `<div class="nota">Si ve algún error, avísenos.</div></div>`;
-  mostrar(h);
+  return h;
+}
+
+function mostrar(html) {
+  res.innerHTML = html;
+  const el = res.firstElementChild;
+  if (el && el.getBoundingClientRect().top > window.innerHeight * 0.6) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function pintar(c) {
+  const total = +c.total || 0;
+  mostrar(`<div class="card">
+    <div class="card-cab"><div class="cli">${esc(c.nombre)}</div>${c.actualizado ? `<div class="act">Actualizado el ${fechaHora(c.actualizado)}</div>` : ''}</div>
+    <div class="total${total > 0 ? '' : ' al-dia'}"><div class="lbl">${total > 0 ? 'Total pendiente' : 'No debe dinero'}</div><div class="monto">${dinero(total)}</div></div>
+    ${detalleHTML(c)}
+    <div class="nota">Si ve algún error, avísenos.</div></div>`);
 }
 
 function noEncontrado(nombre, info) {
@@ -209,6 +325,220 @@ $('form').addEventListener('submit', async e => {
     btn.disabled = false; btn.textContent = 'Buscar';
   }
 });
+
+// ══ ACCESO DEL PERSONAL ══
+// Entra con la cuenta CORREO_PERSONAL de Firebase Authentication; la sesión queda guardada en este celular.
+function leerSesion() { try { const s = JSON.parse(localStorage.getItem(SES_KEY) || 'null'); return s && s.refreshToken ? s : null; } catch (e) { return null; } }
+function guardarSesion(s) { try { localStorage.setItem(SES_KEY, JSON.stringify(s)); } catch (e) {} }
+function borrarSesion() { try { localStorage.removeItem(SES_KEY); } catch (e) {} }
+let sesionMem = null; // por si el navegador no deja guardar
+const sesion = () => leerSesion() || sesionMem;
+
+async function token() {
+  const s = sesion(); if (!s) throw new Error('sesion');
+  if (s.idToken && Date.now() < s.exp - 120000) return s.idToken;
+  const r = await pedir(`https://securetoken.googleapis.com/v1/token?key=${KEY}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(s.refreshToken) });
+  if (!r.ok) throw new Error('sesion');
+  const j = await r.json();
+  s.idToken = j.id_token; s.refreshToken = j.refresh_token || s.refreshToken; s.exp = Date.now() + (+j.expires_in || 3600) * 1000;
+  sesionMem = s; guardarSesion(s);
+  return s.idToken;
+}
+
+const modal = $('modal'), clv = $('clave'), errLogin = $('login-error'), btnEntrar = $('entrar'), btnSesion = $('btn-sesion');
+function abrirLogin(msg) {
+  clv.value = ''; errLogin.textContent = msg || '';
+  modal.hidden = false;
+  setTimeout(() => clv.focus(), 50);
+}
+function cerrarLogin() { modal.hidden = true; }
+$('cancelar').addEventListener('click', cerrarLogin);
+modal.addEventListener('click', e => { if (e.target === modal) cerrarLogin(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) cerrarLogin(); });
+
+$('form-login').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pass = clv.value;
+  if (!pass) { errLogin.textContent = 'Escriba la contraseña.'; clv.focus(); return; }
+  if (!CONFIGURADO) { errLogin.textContent = 'Falta configurar Firebase en esta página.'; return; }
+  btnEntrar.disabled = true; btnEntrar.textContent = 'Entrando…'; errLogin.textContent = '';
+  try {
+    const r = await pedir(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${KEY}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: CORREO_PERSONAL, password: pass, returnSecureToken: true }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const m = String((j.error && j.error.message) || '');
+      throw new Error(/TOO_MANY_ATTEMPTS/.test(m) ? 'Demasiados intentos. Espere unos minutos.'
+        : /INVALID|EMAIL_NOT_FOUND|USER_DISABLED/.test(m) ? 'Contraseña incorrecta.'
+        : 'No se pudo entrar. Inténtelo otra vez.');
+    }
+    sesionMem = { idToken: j.idToken, refreshToken: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 };
+    guardarSesion(sesionMem);
+    cerrarLogin();
+    modo();
+  } catch (err) {
+    errLogin.textContent = err.message === 'conexion' ? 'Sin conexión a internet.' : err.message;
+  } finally {
+    btnEntrar.disabled = false; btnEntrar.textContent = 'Entrar';
+  }
+});
+
+function salir() { sesionMem = null; borrarSesion(); datos = []; abiertos.clear(); letra = ''; letrasAbiertas = false; modo(); }
+btnSesion.addEventListener('click', () => { if (sesion()) salir(); else abrirLogin(); });
+
+// Muestra la consulta (clientes) o la lista completa (personal)
+function modo() {
+  const dentro = !!sesion();
+  $('vista-publica').hidden = dentro;
+  $('vista-personal').hidden = !dentro;
+  document.documentElement.classList.toggle('oscuro', dentro);
+  document.querySelector('meta[name="theme-color"]').content = dentro ? '#1a1d24' : '#f8f9fa';
+  btnSesion.textContent = dentro ? 'Cerrar sesión' : 'Iniciar sesión';
+  btnSesion.classList.toggle('salir', dentro);
+  if (dentro) cargarLista();
+}
+
+// ── Lista de deudores ──
+let datos = [];
+const abiertos = new Set();
+const lista = $('lista'), pInfo = $('p-info'), filtro = $('filtro');
+
+async function cargarLista() {
+  pInfo.textContent = 'Cargando…'; lista.innerHTML = '';
+  try {
+    const tok = await token();
+    const docs = []; let pag = '';
+    do {
+      const r = await pedir(`${BASE}/deudas?pageSize=300${pag ? '&pageToken=' + encodeURIComponent(pag) : ''}`, { headers: { Authorization: 'Bearer ' + tok } });
+      if (r.status === 401) throw new Error('sesion');
+      if (r.status === 403) throw new Error('permiso');
+      if (!r.ok) throw new Error('conexion');
+      const j = await r.json();
+      (j.documents || []).forEach(d => docs.push(Object.assign({ id: d.name.split('/').pop() }, campos(d.fields || {}))));
+      pag = j.nextPageToken || '';
+    } while (pag);
+    datos = docs.sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es', { sensitivity: 'base' }));
+    const act = datos.map(c => c.actualizado).filter(Boolean).sort().pop();
+    pInfo.textContent = `${datos.length} cliente${datos.length !== 1 ? 's' : ''}` + (act ? ` · actualizado el ${fechaHora(act)}` : '');
+    pintarLista();
+  } catch (err) {
+    if (err.message === 'sesion') { salir(); abrirLogin('La sesión venció. Vuelva a entrar.'); return; }
+    pInfo.textContent = err.message === 'permiso' ? 'Esta cuenta no tiene permiso para ver la lista. Avise al administrador.'
+                                                  : 'No se pudo conectar. Revise su internet.';
+  }
+}
+
+// Tabla igual que "Deudas de días anteriores" de la app: Cliente | Produ. | Cant. | Total | Tipo
+// Punto de color de cada producto: [color, con centro oscuro (llave)]
+const DOT = { 'bidon-llave':['#fbbf24',1], 'bidon-sinllave':['#fbbf24',0], 'bidon-llave-env':['#38bdf8',1], 'bidon-sinllave-env':['#38bdf8',0],
+              'paca-personal':['#f472b6',0], 'paca-litro':['#2dd4bf',0], 'galon':['#AB3DF5',0] };
+const PROD = { 'Agua 20lt / llave':'bidon-llave', 'Agua 20lt / normal':'bidon-sinllave', 'Agua 20lt / llave / envase':'bidon-llave-env',
+               'Agua 20lt / normal / envase':'bidon-sinllave-env', 'Paca personal':'paca-personal', 'Paca de litro':'paca-litro',
+               'Galón 6L':'galon', 'Agua del bidón prestado':'agua' };
+const BADGE_F = '<span class="badge fiado">Cobrar ✓</span>';
+const BADGE_P = '<span class="badge prest">Recuperar ✓</span>';
+const kProd = d => d.prod || PROD[d.producto] || '';
+const kBid = b => /llave/i.test(b.tipo || '') ? 'bidon-llave' : 'bidon-sinllave';
+function punto(k) {
+  if (k === 'agua') return '<span class="agua">Agua</span>';
+  const d = DOT[k]; if (!d) return '';
+  return `<span class="dot" style="${d[1] ? 'box-shadow:inset 0 0 0 2px ' + d[0] : 'background:' + d[0]}"></span>`;
+}
+const puntos = ks => `<span class="dots">${[...new Set(ks)].map(punto).join('')}</span>`;
+const fechaCorta = iso => { const f = fecha(iso); return f ? f.slice(0, 6) + f.slice(8) : ''; }; // 10/12/26
+const celdaNombre = (nombre, fec) => `<span class="nom-w"><span class="nom">${esc(nombre)}</span>${fec ? `<span class="fec">${fechaCorta(fec)}</span>` : ''}</span>`;
+const montoHTML = (m, abonado) => `<span class="monto">${dinero(m)}</span>${+abonado > 0 ? `<div class="ab">abonó<span>${dinero(abonado)}</span></div>` : ''}`;
+const fila = (cls, attrs, a, b, c, d, e) =>
+  `<div class="dh-row ${cls}" ${attrs}><div class="c c1">${a}</div><div class="c">${b}</div><div class="c">${c}</div><div class="c c4">${d}</div><div class="c">${e}</div></div>`;
+
+// Filtro por letra (igual que la app: se abre tocando "Cliente")
+let letra = '', letrasAbiertas = false;
+const inicial = t => { const l = (String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().match(/[A-Z0-9]/) || ['#'])[0]; return /[A-Z]/.test(l) ? l : '#'; };
+const boxLetras = $('dh-letras');
+function pintarLetras(conClientes) {
+  boxLetras.hidden = !letrasAbiertas;
+  const ls = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  if (conClientes.has('#')) ls.push('#');
+  boxLetras.innerHTML = `<button type="button" data-l="" class="${letra ? '' : 'sel'}">Todas</button>`
+    + ls.map(l => `<button type="button" data-l="${l}" class="${letra === l ? 'sel' : ''}" ${conClientes.has(l) ? '' : 'disabled'}>${l}</button>`).join('');
+}
+boxLetras.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const l = b.dataset.l;
+  letra = letra === l ? '' : l;
+  if (!l) letrasAbiertas = false;
+  pintarLista();
+});
+
+function pintarLista() {
+  const conDeuda = datos.filter(c => (c.detalle || []).length);
+  const conBid = datos.filter(c => (c.bidones || []).length);
+  const ini = new Set(datos.map(c => inicial(c.nombre)));
+  if (letra && !ini.has(letra)) letra = '';
+  pintarLetras(ini);
+  const q = norm(filtro.value);
+  const pasa = c => (!q || norm(c.nombre).includes(q)) && (!letra || inicial(c.nombre) === letra);
+
+  const thCli = `<span class="th-cli${letra ? ' activo' : ''}" data-letras="1">Cliente <small>${letra ? '● ' + letra : (letrasAbiertas ? '▴' : '▾')}</small></span>`;
+  let h = fila('dh-head', '', thCli, 'Produ.', 'Cant.', 'Total', 'Tipo');
+
+  // 1) Deudas en dinero
+  const deudas = conDeuda.filter(pasa);
+  h += deudas.map(c => {
+    const det = c.detalle;
+    if (det.length === 1) {
+      const d = det[0];
+      return fila('', '', celdaNombre(c.nombre, d.fecha), punto(kProd(d)), `<span class="cant">${+d.cant || 0}</span>`, montoHTML(d.subtotal, d.abonado), BADGE_F);
+    }
+    const key = 'F:' + c.id, ab = abiertos.has(key);
+    return fila('g-head' + (ab ? ' abierto' : ''), `data-g="${esc(key)}"`,
+        `<span class="chev">▶</span><span class="nom">${esc(c.nombre)}</span>`,
+        puntos(det.map(kProd)),
+        `<span class="cant">${det.reduce((a, d) => a + (+d.cant || 0), 0)}</span>`,
+        montoHTML(c.total), BADGE_F)
+      + (ab ? det.map(d => fila('sub', '', celdaNombre(c.nombre, d.fecha), punto(kProd(d)), `<span class="cant">${+d.cant || 0}</span>`, montoHTML(d.subtotal, d.abonado), BADGE_F)).join('') : '');
+  }).join('');
+
+  // 2) Bidones por recuperar
+  const bids = conBid.filter(pasa);
+  if (bids.length) {
+    h += `<div class="dh-label">Bidones por recuperar</div>`;
+    h += bids.map(c => {
+      const bs = c.bidones;
+      if (bs.length === 1) {
+        const b = bs[0];
+        return fila('', '', celdaNombre(c.nombre, b.fecha), punto(kBid(b)), `<span class="cant">${+b.cant || 0}</span>`, '<span class="monto azul">$0.00</span>', BADGE_P);
+      }
+      const key = 'P:' + c.id, ab = abiertos.has(key);
+      return fila('g-head' + (ab ? ' abierto' : ''), `data-g="${esc(key)}"`,
+          `<span class="chev">▶</span><span class="nom">${esc(c.nombre)}</span>`,
+          puntos(bs.map(kBid)),
+          `<span class="cant">${bs.reduce((a, b) => a + (+b.cant || 0), 0)}</span>`,
+          '<span class="monto azul">$0.00</span>', BADGE_P)
+        + (ab ? bs.map(b => fila('sub', '', celdaNombre(c.nombre, b.fecha), punto(kBid(b)), `<span class="cant">${+b.cant || 0}</span>`, '<span class="monto azul">$0.00</span>', BADGE_P)).join('') : '');
+    }).join('');
+  }
+
+  if (!deudas.length && !bids.length) {
+    h += `<div class="dh-vacio">${datos.length ? 'Ningún cliente coincide con la búsqueda.' : 'Sin deudas pendientes.'}</div>`;
+  }
+  $('dh-n').textContent = deudas.length + bids.length || '';
+  lista.innerHTML = h;
+}
+filtro.addEventListener('input', pintarLista);
+lista.addEventListener('click', e => {
+  if (e.target.closest('[data-letras]')) { letrasAbiertas = !letrasAbiertas; pintarLista(); return; }
+  const g = e.target.closest('.g-head'); if (!g) return;
+  const key = g.dataset.g;
+  if (abiertos.has(key)) abiertos.delete(key); else abiertos.add(key);
+  pintarLista();
+});
+
+modo();
+}
 </script>
 </body>
 </html>
